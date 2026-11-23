@@ -16,8 +16,9 @@ class CUI {
 
     // Prints text to the controller's screen at a specified line
     void print(int line, const char* text) {
+        pros::delay(50);
         controller.print(line, 0, text);
-        pros::delay(50); // Small delay to ensure the text is displayed properly
+         // Small delay to ensure the text is displayed properly
     }
 
 public:

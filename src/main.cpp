@@ -311,7 +311,7 @@ void initialize() {
     auto compmenu = cui.menu("Comp", "Drive", "Auton");
     compmenu.updateMenu();
     master.clear();
-    while (compmenu.menuActive) {
+    while (compmenu.menuActive) { 
         int selection = compmenu.getSelection();
         if (selection == 1) {
             break;
