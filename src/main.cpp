@@ -8,7 +8,7 @@
 	pros::MotorGroup right_mg({1, 3}, pros::MotorGearset::green);    // Creates a motor group with forwards ports 1 & 3 and reversed port 2
 	pros::MotorGroup left_mg({-4, -6}, pros::MotorGearset::green);  // Creates a motor group with forwards port 5 and reversed ports 4 & 6
 	pros::Motor claw(-7);
-    pros::MotorGroup lift({-8, -5}, pros::MotorGearset::red);
+    pros::Motor lift(-8);
     pros::Motor roller(2);
     pros::Controller master(pros::E_CONTROLLER_MASTER);
 	lemlib::Drivetrain drivetrain(&left_mg,
@@ -177,15 +177,19 @@ void autonomous() {
     master.rumble(".");
     claw.move(100);
     chassis.moveToPoint(0, -6, 1000);
+    pros::delay(1000);
     roller.move_relative(360, 100);
-    lift.move(127);
+    pros::delay(100);
     if (auton_selection == 1) {
-        chassis.moveToPoint(6, 12, 4000);
+        chassis.moveToPoint(6, 10, 4000);
     } else if (auton_selection == 2) {
-        chassis.moveToPoint(-6, 12, 4000);
+        chassis.moveToPoint(-6, 10, 4000);
     }
-    lift.move(-50);
+    pros::delay(4000);
+    lift.move_relative(180, 1000);
     claw.move(-50);
+    pros::delay(500);
+    claw.move(0);
     master.clear();
     pros::delay(50);
     master.print(0, 0, "Auton done!");
@@ -234,16 +238,6 @@ void initialize() {
         if (right_flags[i] & pros::E_MOTOR_FLAGS_BUSY) {
             pros::delay(50);
             master.print(1, 0, "Port %d disconnected", right_mg.get_port(i));
-            pros::delay(50);
-            master.rumble("-");
-            flags = 1;
-        }
-    }
-    std::vector<uint32_t> lift_flags = lift.get_flags_all();
-    for (int i = 0; i < lift_flags.size(); i++) {
-        if (lift_flags[i] & pros::E_MOTOR_FLAGS_BUSY) {
-            pros::delay(50);
-            master.print(0, 0, "Port %d disconnected", lift.get_port(i));
             pros::delay(50);
             master.rumble("-");
             flags = 1;
@@ -351,7 +345,9 @@ void opcontrol() {
         int y = master.get_digital(DIGITAL_Y);
         int r1 = master.get_digital(DIGITAL_R1);
         int r2 = master.get_digital(DIGITAL_R2);
-        lift.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
+        lift.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+        roller.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+        claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
         if (master.get_digital_new_press(DIGITAL_LEFT)) {
             drive_selection = 2;
             master.rumble(".");
@@ -365,22 +361,27 @@ void opcontrol() {
             chassis.arcade(throttle, turn);
         }
         if (l1) {
-            lift.move(l1 * 127);
+            lift.move(127);
         } else if (l2) {
+            lift.move(-127);
+        } else {    
             lift.move_velocity(0);
         }
 
         if (x) {
             claw.move(127);
         } else if (y) {
-            claw.move(-50);
+            claw.move(-127);
+        }
+        else {
+            claw.move_velocity(0);
         }
         if (r1) {
             roller.move(127);
         } else if (r2) {
             roller.move(-127);
         } else {
-            roller.move(0);
+            roller.move_velocity(0);
         }
 		pros::delay(20);                               // Run for 20 ms then update
             }
