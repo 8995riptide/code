@@ -135,28 +135,19 @@ int drive_selection;
 void competition_initialize() {
     while (get_auton() == 0 || get_drive() == 0) {
         master.clear();
-        pros::delay(50);
         master.print(0, 0, "Selections have not been configured!");
-        pros::delay(50);
         master.print(1, 0, "Unplug the controller and");
-        pros::delay(50);
         master.print(2, 0, "rerun the program to try again!");
-        pros::delay(50);
         master.rumble("--------");
-        pros::delay(50);
     }
     chassis.calibrate();  // Calibrates the IMU and tracking wheels. This should be called in the initialize function
 	chassis.setPose(0, 0, 0);
     auton_selection = get_auton();
     drive_selection = get_drive();
     master.clear();
-    pros::delay(50);
     master.print(0, 0, "Controller plugged in,");
-    pros::delay(50);
     master.print(1, 0, "All systems calibrated,");
-    pros::delay(50);
     master.print(2, 0, "ready to go!");
-    pros::delay(50);
 
 }
 
@@ -213,64 +204,57 @@ void autonomous() {
  */
 void initialize() {
         master.clear();
-    pros::delay(50);
+    // pros::delay(50);
     chassis.calibrate();  // Calibrates the IMU and tracking wheels. This should be called in the initialize function
 	chassis.setPose(0, 0, 0);
     master.print(0, 0, "Odometry calibrated. CUI Ready.");
-    pros::delay(100);
+    // pros::delay(100);
     master.print(1, 0, "Checking port config...");
-    pros::delay(100);
+    // pros::delay(100);
     int flags = 0;
     std::vector<uint32_t> left_flags = left_mg.get_flags_all();
     for (int i = 0; i < left_flags.size(); i++) {
         if (left_flags[i] & pros::E_MOTOR_FLAGS_BUSY) {
             master.clear();
-            pros::delay(50);
+            // pros::delay(50);
             master.print(0, 0, "Port %d disconnected", left_mg.get_port(i));
-            pros::delay(50);
+            // pros::delay(50);
             master.rumble("-");
             flags = 1;
         }
     }
-    pros::delay(100);
+    // pros::delay(100);
     std::vector<uint32_t> right_flags = right_mg.get_flags_all();
     for (int i = 0; i < right_flags.size(); i++) {
         if (right_flags[i] & pros::E_MOTOR_FLAGS_BUSY) {
-            pros::delay(50);
+            // pros::delay(50);
             master.print(1, 0, "Port %d disconnected", right_mg.get_port(i));
-            pros::delay(50);
+            // pros::delay(50);
             master.rumble("-");
             flags = 1;
         }
     }
     if (claw.get_flags() & pros::E_MOTOR_FLAGS_BUSY) {
-        pros::delay(50);
+        // pros::delay(50);
         master.print(2, 0, "Port %d disconnected", claw.get_port());
-        pros::delay(50);
+        // pros::delay(50);
         master.rumble("-");
         flags = 1;
     }
     if (roller.get_flags() & pros::E_MOTOR_FLAGS_BUSY) {
-        pros::delay(50);
+        // pros::delay(50);
         master.print(2, 0, "Port %d disconnected", roller.get_port());
-        pros::delay(50);
+        // pros::delay(50);
         master.rumble("-");
         flags = 1;
     }
-    pros::delay(100);
-    master.print(2, 0, " Starting ROBOS...");
-    pros::delay(500);
     master.clear();
-    pros::delay(50);
     master.print(1, 5, "ROBOS");
-    pros::delay(50);
-    master.rumble(". . .");
-    pros::delay(2000);
+    pros::delay(10);
     master.clear();
-    pros::delay(50);
     master.print(0, 0, "Configure Auton");
-    pros::delay(50);
-    CUI cui;
+
+    CUI cui;  // Initalize CUI. See cui.h for more information on how to use it.
     auto automenu = cui.menu("Driver", "Judges", "");
     automenu.updateMenu();
     while (automenu.menuActive) {
@@ -317,13 +301,10 @@ void initialize() {
             autonomous();
         }   
     }
-    pros::delay(50);
     master.print(0, 0, "Configuration done");
-    pros::delay(50);
     master.print(1, 0, "You are all set!");
-    pros::delay(50);
     master.print(2, 0, "Plug in the controller now!");
-    pros::delay(2000);
+    pros::delay(200);
     master.clear();
     while (true) {
 pros::delay(50);
@@ -331,9 +312,6 @@ pros::delay(50);
 }
 void opcontrol() {
     master.print(0, 0, "opcontrol begun!");
-    pros::delay(50);
-    master.rumble(".");
-    pros::delay(50);
     master.print(1, 0, "R: Tank L: Arcade");
         while (true) {
             int throttle = master.get_analog(ANALOG_LEFT_Y);    // Gets amount forward/backward from left joystick
@@ -383,6 +361,6 @@ void opcontrol() {
         } else {
             roller.move_velocity(0);
         }
-		pros::delay(20);                               // Run for 20 ms then update
+		pros::delay(10);                               // Run for 10 ms then update
             }
 }
