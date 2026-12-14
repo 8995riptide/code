@@ -139,6 +139,7 @@ void competition_initialize() {
         master.print(1, 0, "Unplug the controller and");
         master.print(2, 0, "rerun the program to try again!");
         master.rumble("--------");
+        master.delay(50);
     }
     chassis.calibrate();  // Calibrates the IMU and tracking wheels. This should be called in the initialize function
 	chassis.setPose(0, 0, 0);
