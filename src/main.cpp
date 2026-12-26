@@ -114,6 +114,10 @@ int get_drive() {
     }
     return 0;
 }
+void print(int line, int col, const char* text) {
+    print(line, col, text);
+    pros::delay(50);
+}
 /**
  * Runs while the robot is in the disabled state of Field Management System or
  * the VEX Competition Switch, following either autonomous or opcontrol. When
@@ -135,20 +139,20 @@ int drive_selection;
 void competition_initialize() {
     while (get_auton() == 0 || get_drive() == 0) {
         master.clear();
-        master.print(0, 0, "Selections have not been configured!");
-        master.print(1, 0, "Unplug the controller and");
-        master.print(2, 0, "rerun the program to try again!");
+        print(0, 0, "Selections have not been configured!");
+        print(1, 0, "Unplug the controller and");
+        print(2, 0, "rerun the program to try again!");
         master.rumble("--------");
-        master.delay(50);
+        pros::delay(50);
     }
     chassis.calibrate();  // Calibrates the IMU and tracking wheels. This should be called in the initialize function
 	chassis.setPose(0, 0, 0);
     auton_selection = get_auton();
     drive_selection = get_drive();
     master.clear();
-    master.print(0, 0, "Controller plugged in,");
-    master.print(1, 0, "All systems calibrated,");
-    master.print(2, 0, "ready to go!");
+    print(0, 0, "Controller plugged in,");
+    print(1, 0, "All systems calibrated,");
+    print(2, 0, "ready to go!");
 
 }
 
@@ -164,7 +168,7 @@ void competition_initialize() {
  * from where it left off.
  */
 void autonomous() {
-    master.print(0, 0, "Autonomous running");
+    print(0, 0, "Autonomous running");
     pros::delay(50);
     master.rumble(".");
     claw.move(100);
@@ -184,9 +188,9 @@ void autonomous() {
     claw.move(0);
     master.clear();
     pros::delay(50);
-    master.print(0, 0, "Auton done!");
+    print(0, 0, "Auton done!");
     pros::delay(50);
-    master.print(1, 0, "Proceeding to opcontrol...");
+    print(1, 0, "Proceeding to opcontrol...");
     pros::delay(50);
     master.clear();
 }
@@ -208,18 +212,18 @@ void initialize() {
     // pros::delay(50);
     chassis.calibrate();  // Calibrates the IMU and tracking wheels. This should be called in the initialize function
 	chassis.setPose(0, 0, 0);
-    master.print(0, 0, "Odometry calibrated. CUI Ready.");
+    print(0, 0, "Odometry calibrated. CUI Ready.");
     // pros::delay(100);
-    master.print(1, 0, "Checking port config...");
+    print(1, 0, "Checking port config...");
     // pros::delay(100);
     int flags = 0;
     std::vector<uint32_t> left_flags = left_mg.get_flags_all();
     for (int i = 0; i < left_flags.size(); i++) {
         if (left_flags[i] & pros::E_MOTOR_FLAGS_BUSY) {
             master.clear();
-            // pros::delay(50);
+            pros::delay(50);
             master.print(0, 0, "Port %d disconnected", left_mg.get_port(i));
-            // pros::delay(50);
+            pros::delay(50);
             master.rumble("-");
             flags = 1;
         }
@@ -228,32 +232,37 @@ void initialize() {
     std::vector<uint32_t> right_flags = right_mg.get_flags_all();
     for (int i = 0; i < right_flags.size(); i++) {
         if (right_flags[i] & pros::E_MOTOR_FLAGS_BUSY) {
-            // pros::delay(50);
+            pros::delay(50);
             master.print(1, 0, "Port %d disconnected", right_mg.get_port(i));
-            // pros::delay(50);
+            pros::delay(50);
             master.rumble("-");
             flags = 1;
         }
     }
     if (claw.get_flags() & pros::E_MOTOR_FLAGS_BUSY) {
-        // pros::delay(50);
+        pros::delay(50);
         master.print(2, 0, "Port %d disconnected", claw.get_port());
-        // pros::delay(50);
+        pros::delay(50);
         master.rumble("-");
         flags = 1;
     }
     if (roller.get_flags() & pros::E_MOTOR_FLAGS_BUSY) {
-        // pros::delay(50);
+        pros::delay(50);
         master.print(2, 0, "Port %d disconnected", roller.get_port());
-        // pros::delay(50);
+        pros::delay(50);
         master.rumble("-");
         flags = 1;
     }
     master.clear();
-    master.print(1, 5, "ROBOS");
-    pros::delay(10);
+    while (flags >= 1) {
+        if (master.get_digital(pros::E_CONTROLLER_DIGITAL_X)) {
+            break;
+        }
+        pros::delay(50);
+    }
+    print(1, 5, "ROBOS");
     master.clear();
-    master.print(0, 0, "Configure Auton");
+    print(0, 0, "Configure Auton");
 
     CUI cui;  // Initalize CUI. See cui.h for more information on how to use it.
     auto automenu = cui.menu("Driver", "Judges", "");
@@ -302,9 +311,9 @@ void initialize() {
             autonomous();
         }   
     }
-    master.print(0, 0, "Configuration done");
-    master.print(1, 0, "You are all set!");
-    master.print(2, 0, "Plug in the controller now!");
+    print(0, 0, "Configuration done");
+    print(1, 0, "You are all set!");
+    print(2, 0, "Plug in the controller now!");
     pros::delay(200);
     master.clear();
     while (true) {
@@ -312,13 +321,13 @@ pros::delay(50);
 }
 }
 void opcontrol() {
-    master.print(0, 0, "opcontrol begun!");
-    master.print(1, 0, "R: Tank L: Arcade");
+    print(0, 0, "opcontrol begun!");
+    print(1, 0, "R: Tank L: Arcade");
         while (true) {
-            int throttle = master.get_analog(ANALOG_LEFT_Y);    // Gets amount forward/backward from left joystick
+        int throttle = master.get_analog(ANALOG_LEFT_Y);    // Gets amount forward/backward from left joystick
 		int turn = master.get_analog(ANALOG_RIGHT_X);  // Gets the turn left/right from right joystick
         int throttle2 = master.get_analog(ANALOG_RIGHT_Y);
-        		int l1 = master.get_digital(DIGITAL_L1);
+        int l1 = master.get_digital(DIGITAL_L1);
         int l2 = master.get_digital(DIGITAL_L2);
         int x = master.get_digital(DIGITAL_X);
         int y = master.get_digital(DIGITAL_Y);
