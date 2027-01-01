@@ -2,8 +2,6 @@
 #include "cui.h"
 #include "lemlib/api.hpp"
 #include "pros/apix.h"
-#include <random>
-#include <cstdio>
 #define EXAMPLE_SIG 1
 	pros::MotorGroup right_mg({1, 3}, pros::MotorGearset::green);    // Creates a motor group with forwards ports 1 & 3 and reversed port 2
 	pros::MotorGroup left_mg({-4, -6}, pros::MotorGearset::green);  // Creates a motor group with forwards port 5 and reversed ports 4 & 6
@@ -115,7 +113,7 @@ int get_drive() {
     return 0;
 }
 void print(int line, int col, const char* text) {
-    print(line, col, text);
+    master.print(line, col, text);
     pros::delay(50);
 }
 /**
@@ -302,13 +300,14 @@ void initialize() {
     while (compmenu.menuActive) { 
         int selection = compmenu.getSelection();
         if (selection == 1) {
+            competition_initialize();
             break;
         } else if (selection == 2) {
             competition_initialize();
-            opcontrol();
+            break;
         } else if (selection == 3) {
             competition_initialize();
-            autonomous();
+            break;
         }   
     }
     print(0, 0, "Configuration done");
@@ -316,9 +315,6 @@ void initialize() {
     print(2, 0, "Plug in the controller now!");
     pros::delay(200);
     master.clear();
-    while (true) {
-pros::delay(50);
-}
 }
 void opcontrol() {
     print(0, 0, "opcontrol begun!");
@@ -345,7 +341,7 @@ void opcontrol() {
         }
         if (drive_selection == 1) {
             chassis.tank(throttle, throttle2);
-        } else if (drive_selection == 2) {
+        } else {
             chassis.arcade(throttle, turn);
         }
         if (l1) {
